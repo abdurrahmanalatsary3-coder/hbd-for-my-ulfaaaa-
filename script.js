@@ -343,7 +343,7 @@ const bgMusic = $("#bgMusic");
 let musicPlaying = false;
 
 // PENGATURAN WAKTU LAGU
-const startTime = 190; // Mulai dari 00:45
+const startTime = 185; // Mulai dari 00:45
 const endTime = 260; // Berhenti di 04:40
 
 // Atur posisi awal lagu
