@@ -334,24 +334,48 @@ function launchConfetti() {
 }
 
 /* =============================================
-   7. MUSIC BUTTON WITH CUSTOM TIME
+   7. AUTO LOOP MUSIC WITH CUSTOM TIME
    ============================================= */
+
 const musicBtn = $("#musicBtn");
 const musicIcon = $("#musicIcon");
 const bgMusic = $("#bgMusic");
 
 let musicPlaying = false;
 
-// PENGATURAN WAKTU LAGU
-const startTime = 185; // Mulai dari 00:45
-const endTime = 260; // Berhenti di 04:40
+// PENGATURAN WAKTU LAGU (dalam detik)
+const startTime = 185; // Mulai dari 03:05
+const endTime = 280; // Berhenti di 04:40
 
 // Atur posisi awal lagu
 bgMusic.addEventListener("loadedmetadata", () => {
   bgMusic.currentTime = startTime;
+
+  // Coba putar otomatis
+  bgMusic
+    .play()
+    .then(() => {
+      updateMusicButton(true);
+    })
+    .catch((error) => {
+      console.log("Autoplay diblokir browser:", error);
+      updateMusicButton(false);
+    });
 });
 
-// Tombol Play dan Pause
+// Fungsi update tombol musik
+function updateMusicButton(playing) {
+  musicPlaying = playing;
+
+  musicBtn.classList.toggle("playing", playing);
+  musicIcon.textContent = playing ? "♫" : "♪";
+
+  musicBtn.querySelector(".music-label").textContent = playing
+    ? "Playing"
+    : "Music";
+}
+
+// Tombol Play dan Pause manual
 musicBtn.addEventListener("click", () => {
   if (!musicPlaying) {
     if (bgMusic.currentTime < startTime || bgMusic.currentTime >= endTime) {
@@ -360,35 +384,34 @@ musicBtn.addEventListener("click", () => {
 
     bgMusic
       .play()
-      .then(() => {
-        musicPlaying = true;
-        musicBtn.classList.add("playing");
-        musicIcon.textContent = "♫";
-        musicBtn.querySelector(".music-label").textContent = "Playing";
-      })
-      .catch((error) => {
-        console.error("Gagal memutar musik:", error);
-      });
+      .then(() => updateMusicButton(true))
+      .catch((error) => console.error(error));
   } else {
     bgMusic.pause();
-    musicPlaying = false;
-    musicBtn.classList.remove("playing");
-    musicIcon.textContent = "♪";
-    musicBtn.querySelector(".music-label").textContent = "Music";
+    updateMusicButton(false);
   }
 });
 
-// Berhenti ketika mencapai batas waktu
+// Otomatis mengulang ketika mencapai batas akhir
 bgMusic.addEventListener("timeupdate", () => {
   if (bgMusic.currentTime >= endTime) {
-    bgMusic.pause();
     bgMusic.currentTime = startTime;
 
-    musicPlaying = false;
-    musicBtn.classList.remove("playing");
-    musicIcon.textContent = "♪";
-    musicBtn.querySelector(".music-label").textContent = "Music";
+    bgMusic
+      .play()
+      .then(() => updateMusicButton(true))
+      .catch((error) => console.error(error));
   }
+});
+
+// Jika musik selesai secara alami
+bgMusic.addEventListener("ended", () => {
+  bgMusic.currentTime = startTime;
+
+  bgMusic
+    .play()
+    .then(() => updateMusicButton(true))
+    .catch((error) => console.error(error));
 });
 
 /* =============================================
