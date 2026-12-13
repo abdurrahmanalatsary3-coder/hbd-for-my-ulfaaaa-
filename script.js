@@ -334,7 +334,7 @@ function launchConfetti() {
 }
 
 /* =============================================
-   7. MUSIC BUTTON
+   7. MUSIC BUTTON WITH CUSTOM TIME
    ============================================= */
 const musicBtn = $("#musicBtn");
 const musicIcon = $("#musicIcon");
@@ -342,9 +342,22 @@ const bgMusic = $("#bgMusic");
 
 let musicPlaying = false;
 
+// PENGATURAN WAKTU LAGU
+const startTime = 45; // Mulai dari 00:45
+const endTime = 120; // Berhenti di 02:00
+
+// Atur posisi awal lagu
+bgMusic.addEventListener("loadedmetadata", () => {
+  bgMusic.currentTime = startTime;
+});
+
+// Tombol Play dan Pause
 musicBtn.addEventListener("click", () => {
   if (!musicPlaying) {
-    // Attempt to play — catch DOMException for missing file gracefully
+    if (bgMusic.currentTime < startTime || bgMusic.currentTime >= endTime) {
+      bgMusic.currentTime = startTime;
+    }
+
     bgMusic
       .play()
       .then(() => {
@@ -353,13 +366,24 @@ musicBtn.addEventListener("click", () => {
         musicIcon.textContent = "♫";
         musicBtn.querySelector(".music-label").textContent = "Playing";
       })
-      .catch(() => {
-        // No audio file present — show gentle feedback
-        musicBtn.title = "Music file not found. Add music.mp3 to enable.";
-        musicBtn.style.opacity = "0.6";
+      .catch((error) => {
+        console.error("Gagal memutar musik:", error);
       });
   } else {
     bgMusic.pause();
+    musicPlaying = false;
+    musicBtn.classList.remove("playing");
+    musicIcon.textContent = "♪";
+    musicBtn.querySelector(".music-label").textContent = "Music";
+  }
+});
+
+// Berhenti ketika mencapai batas waktu
+bgMusic.addEventListener("timeupdate", () => {
+  if (bgMusic.currentTime >= endTime) {
+    bgMusic.pause();
+    bgMusic.currentTime = startTime;
+
     musicPlaying = false;
     musicBtn.classList.remove("playing");
     musicIcon.textContent = "♪";
